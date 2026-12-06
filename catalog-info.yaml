@@ -10,7 +10,7 @@ metadata:
     - title: Source
       url: https://github.com/cultureamp/backstage-cdk-assets-buildkite-plugin
   tags:
-    - asset-criticality-moderate # TODO confirm: used in service CDK build steps
+    - asset-criticality-low
     - camp-sre
     - data-classification-none
   annotations:
