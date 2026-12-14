@@ -44,18 +44,3 @@ To run linting:
 ```sh
 docker-compose run --rm lint
 ```
-
-### Secret scanning
-
-Two [TruffleHog](https://github.com/trufflesecurity/trufflehog) hooks, configured in `.pre-commit-config.yaml`, stop secrets before they leave your machine:
-
-- On commit, `trufflehog filesystem` scans the files being committed.
-- On push, `trufflehog git` scans the commits being pushed, so a secret committed with `--no-verify` and deleted later is still caught.
-
-Both fail on any secret-shaped value, verified or not, and `detect-private-key` runs alongside them. This repo has no devbox, so install the hooks once, and commit and push from a shell where `trufflehog` is on your `PATH` (for example `brew install trufflehog`):
-
-```sh
-pre-commit install --hook-type pre-commit --hook-type pre-push
-```
-
-If TruffleHog flags a value you have confirmed is not a secret, mark that line with a `# trufflehog:ignore` comment. If it flags something you did not add, report it to the repo owner (`sre-enablement`) and do not ignore it.

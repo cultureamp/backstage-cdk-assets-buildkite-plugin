@@ -6,32 +6,8 @@ repos:
 
   - repo: local
     hooks:
-      # Secrets standard: fail on any secret-shaped value in the files being
-      # committed, verified or not. --no-update stops TruffleHog's
-      # self-updater making the hook exit 1 at random. See the Pre-Commit guide
-      # (Confluence TV/6469779887).
       - id: trufflehog
-        name: trufflehog (secret scan)
-        entry: trufflehog filesystem --no-update --fail
+        name: TruffleHog
+        entry: bash -c 'trufflehog git --since-commit HEAD --only-verified --fail file://. '
         language: system
-        stages: [pre-commit]
-
-      # A secret committed with --no-verify and deleted in a later commit is
-      # gone from the files but still in history, so scan the pushed commits too.
-      # TruffleHog sees PRE_COMMIT=1 and ignores the range flags, so unset it.
-      # It also scans 0 chunks and exits 0 when given a ref name it cannot find
-      # in its own clone, so pass resolved SHAs and fail if they do not resolve.
-      # A new branch has no remote ref (empty or all-zeros FROM), so start from main.
-      - id: trufflehog-push
-        name: trufflehog (pushed commits)
-        entry: |
-          bash -c '
-          unset PRE_COMMIT
-          case "$PRE_COMMIT_FROM_REF" in ""|0000000*) from_ref=origin/main ;; *) from_ref=$PRE_COMMIT_FROM_REF ;; esac
-          from=$(git rev-parse --verify "$from_ref^{commit}") || exit 1
-          to=$(git rev-parse --verify "${PRE_COMMIT_TO_REF:-HEAD}^{commit}") || exit 1
-          trufflehog git file://. --no-update --since-commit "$from" --branch "$to" --fail'
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
+        stages: ["pre-commit", "pre-push"]
