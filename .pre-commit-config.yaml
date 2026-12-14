@@ -7,11 +7,22 @@ repos:
   - repo: local
     hooks:
       # Secrets standard: fail on any secret-shaped value in the files being
-      # committed or pushed, verified or not. --no-update stops TruffleHog's
+      # committed, verified or not. --no-update stops TruffleHog's
       # self-updater making the hook exit 1 at random. See the Pre-Commit guide
       # (Confluence TV/6469779887).
       - id: trufflehog
         name: trufflehog (secret scan)
         entry: trufflehog filesystem --no-update --fail
         language: system
-        stages: [pre-commit, pre-push]
+        stages: [pre-commit]
+
+      # A secret committed with --no-verify and deleted in a later commit is
+      # gone from the files but still in history, so scan the pushed commits too.
+      # TruffleHog sees PRE_COMMIT=1 and ignores the range flags, so unset it.
+      - id: trufflehog-push
+        name: trufflehog (pushed commits)
+        entry: bash -c 'unset PRE_COMMIT; trufflehog git file://. --no-update --since-commit "$PRE_COMMIT_FROM_REF" --branch "$PRE_COMMIT_TO_REF" --fail'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
