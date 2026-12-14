@@ -82,7 +82,7 @@ teardown_stubs() {
   teardown_stubs
 }
 
-@test "it copies every catalog-info yaml and yml file and nothing else" {
+@test "it copies every catalog-info yaml and yml file and not unrelated files" {
   touch catalog-info.yaml catalog-info-extra.yml README.md
 
   run "$BATS_TEST_DIRNAME/../hooks/post-checkout"
@@ -108,4 +108,5 @@ teardown_stubs() {
   run "$BATS_TEST_DIRNAME/../hooks/post-checkout"
 
   assert_failure
+  assert_output --partial "No such file or directory"
 }
