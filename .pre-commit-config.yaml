@@ -8,6 +8,7 @@ repos:
     hooks:
       - id: trufflehog
         name: TruffleHog
-        entry: bash -c 'trufflehog git --since-commit HEAD --only-verified --fail file://. '
+        entry: trufflehog git --since-commit HEAD --only-verified --fail file://.
         language: system
-        stages: ["pre-commit", "pre-push"]
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
