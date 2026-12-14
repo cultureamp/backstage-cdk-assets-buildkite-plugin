@@ -44,3 +44,10 @@ To run linting:
 ```sh
 docker-compose run --rm lint
 ```
+
+To scan for secrets before committing, install the git hooks once (needs
+[`trufflehog`](https://github.com/trufflesecurity/trufflehog) on your `PATH`):
+
+```sh
+pre-commit install --hook-type pre-commit --hook-type pre-push
+```
