@@ -39,7 +39,7 @@ This is a Buildkite plugin that copies Backstage `catalog-info.yaml` files into 
 
 ### Testing Strategy
 
-Tests use stubbing to mock file system operations (`rm`, `mkdir`, `cp`) and verify correct command execution with various configuration combinations.
+Most tests use stubbing to mock file system operations (`rm`, `mkdir`, `cp`) and verify correct command execution with various configuration combinations. A few tests run the hook unstubbed in `BATS_TEST_TMPDIR` to check the real glob copy, the replacement of stale files, and the failure when no catalog-info file exists.
 
 ## MCP Rules
 

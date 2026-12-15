@@ -81,3 +81,32 @@ teardown_stubs() {
 
   teardown_stubs
 }
+
+@test "it copies every catalog-info yaml and yml file and not unrelated files" {
+  touch catalog-info.yaml catalog-info-extra.yml README.md
+
+  run "$BATS_TEST_DIRNAME/../hooks/post-checkout"
+
+  assert_success
+  assert [ -f ops/.backstage/catalog-info.yaml ]
+  assert [ -f ops/.backstage/catalog-info-extra.yml ]
+  assert [ ! -e ops/.backstage/README.md ]
+}
+
+@test "it replaces stale files already in the dest directory" {
+  mkdir -p ops/.backstage
+  touch ops/.backstage/stale.yaml catalog-info.yaml
+
+  run "$BATS_TEST_DIRNAME/../hooks/post-checkout"
+
+  assert_success
+  assert [ -f ops/.backstage/catalog-info.yaml ]
+  assert [ ! -e ops/.backstage/stale.yaml ]
+}
+
+@test "it fails when the source directory has no catalog-info file" {
+  run "$BATS_TEST_DIRNAME/../hooks/post-checkout"
+
+  assert_failure
+  assert_output --partial "No such file or directory"
+}
